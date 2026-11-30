@@ -1,45 +1,95 @@
 /* ==========================================================
-   Theme: "Cream & Burgundy" — warm editorial palette, easy on the eyes
-   Light = cream paper with burgundy ink · Dark = deep burgundy with cream text
+   "Operations Desk" theme system
+   - data-palette: navy | teal | graphite | forest (professional palettes)
+   - data-theme:   light | dark  (the desk lamp switches this)
+   Each palette defines a light (-l) and dark (-d) value for its accent and desk;
+   the mode picks which one is used.
    ========================================================== */
-/* Brand palette: cream #fef4dc · burgundy #4B0000 (tints derived from these two) */
+
+:root,
+[data-palette="navy"] {
+  --accent-l: #1f4e8c;
+  --accent-d: #8db4ec;
+  --desk-l: #d9c9ad;
+  --desk-d: #4a3f31;
+  --tint-l: #e8edf4;
+  --tint-d: #121a26;
+}
+
+[data-palette="teal"] {
+  --accent-l: #0f6e66;
+  --accent-d: #6fd1c4;
+  --desk-l: #d3c3a8;
+  --desk-d: #463c2f;
+  --tint-l: #e6efed;
+  --tint-d: #0f1f1d;
+}
+
+[data-palette="graphite"] {
+  --accent-l: #9a5b0c;
+  --accent-d: #f0b45a;
+  --desk-l: #57524c;
+  --desk-d: #2c2926;
+  --tint-l: #ecebe8;
+  --tint-d: #161514;
+}
+
+[data-palette="forest"] {
+  --accent-l: #2f6b4f;
+  --accent-d: #8fd0ac;
+  --desk-l: #c7ad88;
+  --desk-d: #43382a;
+  --tint-l: #edf0ea;
+  --tint-d: #131a15;
+}
+
 :root,
 [data-theme="light"] {
-  --bg: #fef4dc;            /* cream */
-  --surface: #fffaec;
-  --surface-2: #f6e7c6;
-  --ink: #4b0000;           /* burgundy */
-  --muted: #6e4a42;
-  --line: #ead7b2;
-  --accent: #8a1c1c;        /* lighter burgundy for highlights */
-  --accent-soft: rgba(138, 28, 28, 0.09);
-  --sage: #4b0000;
-  --sage-soft: rgba(75, 0, 0, 0.08);
-  --shadow: 0 1px 2px rgba(75, 0, 0, 0.05), 0 10px 28px rgba(75, 0, 0, 0.08);
+  --accent: var(--accent-l);
+  --desk: var(--desk-l);
+  --room: var(--tint-l);
+  --paper: #ffffff;
+  --paper-2: #f6f7f9;
+  --ink: #18202b;
+  --muted: #5a6472;
+  --line: #d9dee6;
+  --on-accent: #ffffff;
+  --shadow-lg: 0 2px 4px rgba(20, 28, 40, 0.06), 0 24px 60px rgba(20, 28, 40, 0.18);
+  --shadow-sm: 0 1px 2px rgba(20, 28, 40, 0.08), 0 6px 16px rgba(20, 28, 40, 0.1);
+  --sticky: #fff1a8;
+  --sticky-2: #d9f0ff;
+  --sticky-3: #ffd9d2;
+  --cork: #c9a274;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --bg: #2e0000;
-  --surface: #3d0000;
-  --surface-2: #4b0000;     /* burgundy */
-  --ink: #fef4dc;           /* cream */
-  --muted: #d9bfa3;
-  --line: #5c1616;
-  --accent: #f3cf96;        /* warm cream-gold */
-  --accent-soft: rgba(243, 207, 150, 0.12);
-  --sage: #f3cf96;
-  --sage-soft: rgba(243, 207, 150, 0.12);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.3);
+  --accent: var(--accent-d);
+  --desk: var(--desk-d);
+  --room: var(--tint-d);
+  --paper: #1c222b;
+  --paper-2: #232a35;
+  --ink: #e9edf3;
+  --muted: #a3adbb;
+  --line: #333c49;
+  --on-accent: #0e1218;
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, 0.4), 0 24px 60px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.35);
+  --sticky: #b9a84f;
+  --sticky-2: #6f8fa6;
+  --sticky-3: #a87c74;
+  --cork: #6e5538;
   color-scheme: dark;
 }
 
 :root {
-  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-sans: "Manrope Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --radius: 20px;
-  --max-width: 1120px;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --font-hand: "Kalam", "Segoe Print", "Comic Sans MS", cursive;
+  --radius: 14px;
+  --max-width: 1240px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 * {
@@ -49,146 +99,115 @@
 }
 
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 96px;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--bg);
+  background: var(--room);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.65;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  transition: background 0.4s var(--ease), color 0.4s var(--ease);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background-color 0.5s var(--ease), color 0.5s var(--ease);
 }
 
-/* Subtle paper grain */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 100;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-::selection {
-  background: var(--accent);
-  color: var(--bg);
+img,
+svg {
+  display: block;
+  max-width: 100%;
 }
 
 a {
   color: inherit;
-  text-decoration: none;
 }
 
-img {
-  max-width: 100%;
-  display: block;
-}
-
-.container {
-  width: 100%;
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 1.5rem;
-}
-
-.section {
-  padding: 7rem 0;
-  border-top: 1px solid var(--line);
-}
-
-.serif {
-  font-family: var(--font-serif);
-  font-weight: 400;
-}
-
-.italic-accent {
-  font-family: var(--font-serif);
-  font-style: italic;
-  color: var(--accent);
-}
-
-/* Buttons */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.85rem 1.4rem;
-  border-radius: 999px;
+button,
+input,
+textarea,
+select {
   font: inherit;
-  font-weight: 600;
-  font-size: 0.95rem;
-  border: 1px solid transparent;
+  color: inherit;
+}
+
+button {
   cursor: pointer;
-  transition: transform 0.3s var(--ease), background 0.3s var(--ease),
-    color 0.3s var(--ease), border-color 0.3s var(--ease);
-}
-
-.btn:hover {
-  transform: translateY(-2px);
-}
-
-.btn-primary {
-  background: var(--ink);
-  color: var(--bg);
-}
-
-.btn-primary:hover {
-  background: var(--accent);
-}
-
-.btn-ghost {
-  border-color: var(--line);
-  color: var(--ink);
-  background: var(--surface);
-}
-
-.btn-ghost:hover {
-  border-color: var(--ink);
-}
-
-.btn .arrow {
-  transition: transform 0.3s var(--ease);
-}
-
-.btn:hover .arrow {
-  transform: translateX(4px);
-}
-
-/* Scroll reveal (only hides content when JS is running) */
-.js .reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
-}
-
-.js .reveal.in {
-  opacity: 1;
-  transform: none;
+  background: none;
+  border: 0;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2.5px solid var(--accent);
   outline-offset: 3px;
   border-radius: 6px;
 }
 
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.container {
+  width: min(100% - 32px, var(--max-width));
+  margin-inline: auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.hand {
+  font-family: var(--font-hand);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: transform 0.2s var(--ease), background-color 0.2s, box-shadow 0.2s;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   *,
   *::before,
   *::after {
-    transition: none !important;
-    animation: none !important;
-  }
-  .js .reveal {
-    opacity: 1;
-    transform: none;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

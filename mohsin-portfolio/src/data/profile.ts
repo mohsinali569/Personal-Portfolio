@@ -48,6 +48,9 @@ export const profile = {
     "My work sits at the point where customers, data and day-to-day operations meet. I keep accounts running smoothly, track performance in Microsoft Excel, and turn raw numbers into clear reports that help the team act quickly.",
     "I enjoy solving problems for people, keeping processes organised, and supporting clients and managers as a reliable virtual assistant.",
   ],
+  /** Read aloud when a visitor clicks the headset on the desk. */
+  intro:
+    "Hi, I'm Mohsin Ali, a Senior Project Executive at EurosHub in Rawalpindi. I look after customer support and client accounts, and I turn spreadsheets into reports a team can act on. Pick up the desk phone if you'd like to work together.",
   // TODO: replace with your real email / phone
   email: "mohsin.euroshub@gmail.com",
   phone: "",
