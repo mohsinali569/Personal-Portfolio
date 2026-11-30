@@ -21,7 +21,7 @@ const PANEL_CONTENT: Record<PanelId, ReactNode> = {
   contact: <ContactPanel />,
 };
 
-export default function Workspace() {
+export default function Workspace({ caseLogCount = 0 }: { caseLogCount?: number }) {
   const [open, setOpen] = useState<PanelId | null>(null);
   const [mode, setModeState] = useState<Mode>("light");
   const [palette, setPaletteState] = useState<PaletteId>("navy");
@@ -153,6 +153,12 @@ export default function Workspace() {
               <span className={styles.dockLabel}>{p.label}</span>
             </button>
           ))}
+          {caseLogCount > 0 && (
+            <a href="/work" className={styles.dockItem}>
+              <span className={styles.dockObject}>Archive</span>
+              <span className={styles.dockLabel}>Case logs ({caseLogCount})</span>
+            </a>
+          )}
           <button type="button" className={styles.dockItem} onClick={onHeadset} aria-pressed={speech.speaking}>
             <span className={styles.dockObject}>Headset</span>
             <span className={styles.dockLabel}>{speech.speaking ? "Stop intro" : "Hear my intro"}</span>
