@@ -39,6 +39,16 @@ npm run start      # run the production build
 npm run typecheck  # TypeScript check only
 ```
 
+## Settings (environment variables)
+
+See `.env.example`. Add these in Vercel → Settings → Environment Variables (or `.env.local` locally):
+
+- `NEXT_PUBLIC_WEB3FORMS_KEY` — free key from https://web3forms.com so the contact form emails you directly.
+  Without it, the form opens the visitor's email app.
+- `NEXT_PUBLIC_SITE_URL` — only for a custom domain; the `*.vercel.app` address is detected automatically.
+
+Progress on planned improvements is tracked in `IMPROVEMENTS.md`.
+
 ## Edit your content
 
 All text lives in **one file**: `src/data/profile.ts`

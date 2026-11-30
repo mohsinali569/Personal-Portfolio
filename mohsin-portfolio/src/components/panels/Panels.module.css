@@ -522,3 +522,26 @@
     align-items: flex-start;
   }
 }
+
+.confirmFailed {
+  border-color: #c4320a;
+  background: rgba(196, 50, 10, 0.06);
+}
+
+.confirm a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.form button[disabled] {
+  opacity: 0.7;
+  cursor: progress;
+}
