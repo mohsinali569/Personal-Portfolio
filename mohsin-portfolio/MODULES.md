@@ -7,20 +7,22 @@ Status: `[x]` done · `[ ]` to do · `[~]` built, needs something from you (cont
 
 ---
 
-## Step 1 — Futuristic overhaul + remove duplicates
+## Step 1 — Real, professional futuristic look + remove duplicates
 
-- [x] **#1 3D Ops Command Center, neon overhaul** — always-dark holodeck, bloom glow, energy-core orb,
-      hexagonal reactor platform with shockwave rings, reflective floor, starfield, energy lines to each
-      screen, holographic glass screens with glitch-on-hover, camera fly-in, sci-fi HUD with radar
-- [x] **Boot sequence loader** — replaces the old "clocking in" time card
-- [x] **Remove duplicates** — section buttons move into the HUD (no second copy under the scene); one
-      "how to use" hint; stats only in About; old 2.5D desk replaced by a light fallback that reuses the
-      same holo-screen content
-- [x] **Station shell** — header, hero and footer restyled to match the holodeck (one continuous dark
-      page); pop-up windows, /cv and /work still follow light/dark mode
-- [~] **Test on real devices** — smoothness on a phone and an older laptop, hover glitch, scan mode
-- [x] **#15 Scan mode** — wireframes, scan sweep, coordinate tags *(restyled with the overhaul)*
-- [x] **#22 HUD clocks** — Rawalpindi vs visitor time, with the difference *(built earlier)*
+- [x] **#1 3D workspace, "spatial glass" style** — softly lit dark studio, frosted-glass windows with real
+      content that cast soft shadows, polished glass sphere with a gentle inner light on an aluminium
+      pedestal, matte reflective floor, slow dolly-in. Replaced the earlier neon "sci-fi" version, which
+      looked AI-generated (neon everywhere, fake data, glitch/scanlines, ALL CAPS)
+- [x] **Floating island header** — photo, name, live "Available · time in Rawalpindi", colours,
+      light/dark, View CV; tightens on scroll
+- [x] **Quiet intro loader** — name, title and a thin progress line, once per visit
+- [x] **Remove duplicates** — one navigation bar (inside the 3D scene); local time only in the header;
+      availability only in the header; stats only in About; footer has only copyright + profile links;
+      old 2.5D desk replaced by a light fallback that reuses the same window content
+- [x] **#15 Inspect mode** (was "scan mode") — wireframe view with size labels on each object
+- [x] **#22 Local time** — shown in the header with the time difference on hover
+- [~] **Test on real devices** — smoothness on a phone and an older laptop, glass sphere quality on a
+      real graphics card, hover effects, Inspect mode
 
 ## Step 2 — Talk to the station
 

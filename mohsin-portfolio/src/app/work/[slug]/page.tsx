@@ -44,10 +44,10 @@ export default async function CaseLog({ params }: Props) {
           </Link>
           <div className={styles.topLinks}>
             <Link href="/" className={styles.chip}>
-              Command center
+              Home
             </Link>
             <Link href="/cv" className={styles.chip}>
-              Quick CV
+              CV
             </Link>
           </div>
         </nav>

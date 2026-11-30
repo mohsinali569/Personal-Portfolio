@@ -8,9 +8,9 @@
 
 :root,
 [data-palette="navy"] {
-  /* 3D command center: neon glow colour and deep-space background */
-  --neon: #3da9ff;
-  --space: #040811;
+  /* 3D workspace: soft accent light and the dark studio background */
+  --neon: #8fb8f2;
+  --space: #0c0e13;
   --accent-l: #1f4e8c;
   --accent-d: #8db4ec;
   --desk-l: #d9c9ad;
@@ -20,9 +20,9 @@
 }
 
 [data-palette="teal"] {
-  /* 3D command center: neon glow colour and deep-space background */
-  --neon: #19f5d6;
-  --space: #030f0e;
+  /* 3D workspace: soft accent light and the dark studio background */
+  --neon: #7fd6c9;
+  --space: #0b0f0f;
   --accent-l: #0f6e66;
   --accent-d: #6fd1c4;
   --desk-l: #d3c3a8;
@@ -32,9 +32,9 @@
 }
 
 [data-palette="graphite"] {
-  /* 3D command center: neon glow colour and deep-space background */
-  --neon: #ffb020;
-  --space: #0b0906;
+  /* 3D workspace: soft accent light and the dark studio background */
+  --neon: #e9b56a;
+  --space: #0f0e0c;
   --accent-l: #9a5b0c;
   --accent-d: #f0b45a;
   --desk-l: #57524c;
@@ -44,9 +44,9 @@
 }
 
 [data-palette="forest"] {
-  /* 3D command center: neon glow colour and deep-space background */
-  --neon: #3dff9a;
-  --space: #040c07;
+  /* 3D workspace: soft accent light and the dark studio background */
+  --neon: #93d3ae;
+  --space: #0b0e0c;
   --accent-l: #2f6b4f;
   --accent-d: #8fd0ac;
   --desk-l: #c7ad88;

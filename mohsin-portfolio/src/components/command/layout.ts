@@ -34,7 +34,7 @@ export function layoutFor(aspect: number): SceneLayout {
   if (aspect >= 1.25) {
     return {
       scale: 1,
-      orb: [0, 0.3, 0.7],
+      orb: [0, 0.33, 0.7],
       floorY: -1.45,
       camera: [0, 0.95, 8.6],
       target: [0, 0.5, 0],

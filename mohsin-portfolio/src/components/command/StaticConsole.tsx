@@ -5,7 +5,7 @@ import ScreenContent from "./ScreenContent";
 import styles from "./command.module.css";
 
 /**
- * Shown instead of the 3D scene on devices without WebGL: the same holo-screens as flat cards,
+ * Shown instead of the 3D scene on devices without WebGL: the same glass windows as flat cards,
  * each with a full-size button over it, so every section is still reachable.
  */
 export default function StaticConsole({
@@ -18,14 +18,19 @@ export default function StaticConsole({
   return (
     <section className={styles.fallback} aria-label="Sections">
       <ul className={styles.fallbackGrid}>
-        {PANELS.map((p, i) => (
+        {PANELS.map((p) => (
           <li key={p.id} className={styles.fallbackCard}>
-            <div className={styles.screen} aria-hidden="true">
-              <div className={styles.screenBar}>
-                <span>SCR-0{i + 1}</span>
-                <span>{p.object}</span>
+            <div className={styles.window} aria-hidden="true">
+              <div className={styles.windowBar}>
+                <span className={styles.windowDots}>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span>{p.label}</span>
+                <span className={styles.windowOpen}>Open ↗</span>
               </div>
-              <div className={styles.screenBody}>
+              <div className={styles.windowBody}>
                 <ScreenContent id={p.id} />
               </div>
             </div>
@@ -36,12 +41,17 @@ export default function StaticConsole({
         ))}
         {caseLogCount > 0 && (
           <li className={styles.fallbackCard}>
-            <div className={styles.screen} aria-hidden="true">
-              <div className={styles.screenBar}>
-                <span>LOG</span>
-                <span>Archive</span>
+            <div className={styles.window} aria-hidden="true">
+              <div className={styles.windowBar}>
+                <span className={styles.windowDots}>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span>Case logs</span>
+                <span className={styles.windowOpen}>Open ↗</span>
               </div>
-              <div className={styles.screenBody}>Case logs ({caseLogCount}) →</div>
+              <div className={styles.windowBody}>Case logs ({caseLogCount}) →</div>
             </div>
             <a href="/work" className={styles.fallbackHit}>
               <span className="sr-only">Case logs</span>

@@ -1,82 +1,80 @@
-import { experience, profile, skills } from "@/data/profile";
+import { experience, profile, skills, type SkillCategory } from "@/data/profile";
 import type { PanelId } from "@/lib/panels";
 import styles from "./command.module.css";
 
-/** The live mini-UI drawn on each holo-screen. Decorative: the real content opens in a panel. */
+const CATEGORIES: SkillCategory[] = ["Industry Knowledge", "Tools & Technologies"];
+
+/** A preview of each section drawn on its glass window. Real content only; the full version opens in a panel. */
 export default function ScreenContent({ id }: { id: PanelId }) {
   switch (id) {
     case "about":
       return (
-        <div className={styles.idCard}>
+        <div className={styles.about}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={profile.photo} alt="" className={styles.idPhoto} />
+          <img src={profile.photo} alt="" className={styles.aboutPhoto} />
           <div>
-            <p className={styles.idName}>{profile.name}</p>
-            <p className={styles.idRole}>{profile.title}</p>
-            <p className={styles.idStatus}>
-              <i /> ONLINE · {profile.city.toUpperCase()}
+            <p className={styles.aboutName}>{profile.name}</p>
+            <p className={styles.aboutRole}>
+              {profile.title} at {profile.company}
             </p>
-          </div>
-          <div className={styles.idBars} aria-hidden="true">
-            {[...Array(18)].map((_, i) => (
-              <i key={i} style={{ animationDelay: `${(i * 0.13) % 1.6}s` }} />
-            ))}
+            <p className={styles.aboutMeta}>{profile.location}</p>
+            {profile.availability && (
+              <p className={styles.available}>
+                <i aria-hidden="true" /> {profile.availability}
+              </p>
+            )}
           </div>
         </div>
       );
 
     case "skills":
       return (
-        <div className={styles.sheet}>
-          <p className={styles.formula}>
-            <b>fx</b> =COUNTA(Skills) <span>{skills.length}</span>
-          </p>
-          <ul>
-            {skills.slice(0, 5).map((s, i) => (
-              <li key={s.name} style={{ animationDelay: `${i * 0.35}s` }}>
-                <span>{s.name}</span>
-                <span className={styles.bar} style={{ ["--w" as string]: `${92 - i * 11}%` }} />
-              </li>
-            ))}
-          </ul>
+        <div className={styles.skills}>
+          {CATEGORIES.map((cat) => {
+            const list = skills.filter((s) => s.category === cat);
+            if (!list.length) return null;
+            return (
+              <div key={cat}>
+                <p className={styles.kicker}>{cat}</p>
+                <ul className={styles.chips}>
+                  {list.map((s) => (
+                    <li key={s.name}>{s.name}</li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       );
 
     case "experience": {
       const job = experience[0];
+      if (!job) return null;
       return (
-        <div className={styles.queue}>
-          <p className={styles.queueHead}>
-            <span>QUEUE · {job?.summary.toUpperCase()}</span>
-            <span className={styles.live}>● LIVE</span>
+        <div className={styles.exp}>
+          <p className={styles.kicker}>
+            {job.start} – {job.end}
           </p>
-          <ul>
-            {(job?.highlights ?? []).map((h, i) => (
-              <li key={h} style={{ animationDelay: `${i * 1.1}s` }}>
-                <span className={styles.tid}>#{String(1040 + i * 7)}</span>
-                <span className={styles.tText}>{h}</span>
-                <span className={styles.tState}>DONE</span>
-              </li>
+          <p className={styles.expRole}>{job.role}</p>
+          <p className={styles.expCo}>
+            {job.company} · {job.employmentType} · {job.workMode}
+          </p>
+          <ul className={styles.expList}>
+            {job.highlights.slice(0, 3).map((h) => (
+              <li key={h}>{h}</li>
             ))}
           </ul>
-          <p className={styles.queueFoot}>
-            {job?.role} · {job?.company} · since {job?.start}
-          </p>
         </div>
       );
     }
 
     case "contact":
       return (
-        <div className={styles.comm}>
-          <p className={styles.commHead}>COMM-LINK · CHANNEL OPEN</p>
-          <div className={styles.wave} aria-hidden="true">
-            {[...Array(28)].map((_, i) => (
-              <i key={i} style={{ animationDelay: `${(i * 0.07) % 1.2}s` }} />
-            ))}
-          </div>
-          <p className={styles.commMail}>{profile.email}</p>
-          <p className={styles.commCta}>Tap to raise a ticket →</p>
+        <div className={styles.contact}>
+          <p className={styles.kicker}>Get in touch</p>
+          <p className={styles.contactLead}>Need dependable support for your customers, accounts or reporting?</p>
+          <p className={styles.contactMail}>{profile.email}</p>
+          <span className={styles.contactBtn}>Send a message</span>
         </div>
       );
   }

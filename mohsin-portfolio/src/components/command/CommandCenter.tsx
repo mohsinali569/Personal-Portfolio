@@ -1,8 +1,18 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Edges, Grid, Html, Line, MeshReflectorMaterial, OrbitControls, Sparkles, Stars } from "@react-three/drei";
-import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
+import {
+  ContactShadows,
+  Environment,
+  Html,
+  Lightformer,
+  MeshReflectorMaterial,
+  MeshTransmissionMaterial,
+  OrbitControls,
+  RoundedBox,
+  Sparkles,
+} from "@react-three/drei";
+import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { PANELS, type PanelId } from "@/lib/panels";
@@ -19,17 +29,13 @@ interface Props {
   caseLogCount: number;
 }
 
-const CODES: Record<PanelId, string> = {
-  about: "SCR-01",
-  skills: "SCR-02",
-  experience: "SCR-03",
-  contact: "SCR-04",
-};
-
-/** The 3D "Ops Command Center": an energy core on a reactor platform, ringed by holo-screens. */
+/**
+ * The 3D workspace: frosted-glass windows floating in a softly lit studio around a glass sphere.
+ * Real materials, soft shadows and reflections; one accent colour used sparingly.
+ */
 export default function CommandCenter({ onOpen, onOrb, speaking, caseLogCount }: Props) {
   const colors = useSceneColors();
-  const [scan, setScan] = useState(false);
+  const [inspect, setInspect] = useState(false);
   const [motion, setMotion] = useState(true);
   const [touch, setTouch] = useState(false);
 
@@ -39,19 +45,27 @@ export default function CommandCenter({ onOpen, onOrb, speaking, caseLogCount }:
   }, []);
 
   return (
-    <div className={`${styles.stage} ${scan ? styles.scanning : ""}`}>
+    <div className={styles.stage}>
       <Canvas
         className={styles.canvas}
         dpr={[1, 1.75]}
-        gl={{ antialias: false, powerPreference: "high-performance" }}
-        camera={{ position: [0, 3, 16], fov: 45, near: 0.1, far: 120 }}
+        gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping }}
+        camera={{ position: [0, 1.6, 12], fov: 45, near: 0.1, far: 80 }}
         aria-hidden="true"
       >
-        <Scene colors={colors} scan={scan} motion={motion} touch={touch} speaking={speaking} onOpen={onOpen} onOrb={onOrb} />
+        <Scene
+          colors={colors}
+          inspect={inspect}
+          motion={motion}
+          touch={touch}
+          speaking={speaking}
+          onOpen={onOpen}
+          onOrb={onOrb}
+        />
       </Canvas>
       <Hud
-        scan={scan}
-        onToggleScan={() => setScan((s) => !s)}
+        inspect={inspect}
+        onToggleInspect={() => setInspect((s) => !s)}
         onOpen={onOpen}
         onOrb={onOrb}
         speaking={speaking}
@@ -63,7 +77,7 @@ export default function CommandCenter({ onOpen, onOrb, speaking, caseLogCount }:
 
 interface SceneProps {
   colors: SceneColors;
-  scan: boolean;
+  inspect: boolean;
   motion: boolean;
   touch: boolean;
   speaking: boolean;
@@ -71,13 +85,11 @@ interface SceneProps {
   onOrb: () => void;
 }
 
-function Scene({ colors, scan, motion, touch, speaking, onOpen, onOrb }: SceneProps) {
+function Scene({ colors, inspect, motion, touch, speaking, onOpen, onOrb }: SceneProps) {
   const { size, camera } = useThree();
   const layout = useMemo(() => layoutFor(size.width / Math.max(size.height, 1)), [size.width, size.height]);
   const intro = useRef(motion ? 0 : 1);
-  const caOffset = useMemo(() => new THREE.Vector2(0.0007, 0.0009), []);
 
-  // Snap to the layout's camera when the layout changes (e.g. rotating a phone).
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
     cam.fov = layout.fov;
@@ -85,13 +97,13 @@ function Scene({ colors, scan, motion, touch, speaking, onOpen, onOrb }: ScenePr
     if (intro.current >= 1) cam.position.set(...layout.camera);
   }, [camera, layout]);
 
-  // Fly-in: glide from far above to the resting camera position.
+  // A gentle dolly-in on first load, like a camera settling on a set.
   useFrame((_, dt) => {
     if (intro.current >= 1) return;
-    intro.current = Math.min(1, intro.current + dt / 2.4);
+    intro.current = Math.min(1, intro.current + dt / 2);
     const e = 1 - Math.pow(1 - intro.current, 3);
     const [x, y, z] = layout.camera;
-    camera.position.set(x, y + (1 - e) * 4.5, z + (1 - e) * 9);
+    camera.position.set(x, y + (1 - e) * 0.8, z + (1 - e) * 3.2);
   });
 
   const floorY = layout.floorY;
@@ -99,47 +111,42 @@ function Scene({ colors, scan, motion, touch, speaking, onOpen, onOrb }: ScenePr
   return (
     <>
       <color attach="background" args={[colors.space]} />
-      <fog attach="fog" args={[colors.space, 16, 42]} />
-      <ambientLight intensity={0.25} />
-      <pointLight position={[layout.orb[0], layout.orb[1], layout.orb[2] + 0.5]} intensity={30} distance={14} color={colors.neon} />
-      <directionalLight position={[-6, 10, 4]} intensity={0.35} color="#9fb7ff" />
+      <fog attach="fog" args={[colors.space, 14, 30]} />
 
-      <Stars radius={60} depth={40} count={touch ? 1200 : 2600} factor={3.2} saturation={0} fade speed={motion ? 0.5 : 0} />
+      {/* Studio lighting: soft key, fill and rim, plus light panels for realistic reflections */}
+      <ambientLight intensity={0.15} />
+      <spotLight position={[0, 9, 5]} angle={0.5} penumbra={1} intensity={60} color="#ffffff" />
+      <pointLight position={[layout.orb[0], layout.orb[1], layout.orb[2]]} intensity={speaking ? 6 : 2.5} distance={5} color={colors.neon} />
+      <Environment resolution={256} frames={1}>
+        <Lightformer form="rect" intensity={2.2} position={[0, 6, 2]} scale={[10, 2, 1]} rotation-x={Math.PI / 2} />
+        <Lightformer form="rect" intensity={1.2} position={[-7, 2, 1]} scale={[3, 6, 1]} rotation-y={Math.PI / 2} />
+        <Lightformer form="rect" intensity={1.2} position={[7, 2, 1]} scale={[3, 6, 1]} rotation-y={-Math.PI / 2} />
+        <Lightformer form="ring" intensity={1.5} color={colors.neon} position={[0, 2, -8]} scale={4} />
+      </Environment>
 
-      <Floor floorY={floorY} colors={colors} scan={scan} touch={touch} />
+      {/* a few slow dust motes catching the light */}
+      <Sparkles count={touch ? 20 : 36} scale={[14, 5, 8]} position={[0, floorY + 3, 0]} size={1.4} speed={motion ? 0.15 : 0} opacity={0.35} color="#ffffff" />
 
-      <Sparkles
-        count={touch ? 60 : 110}
-        scale={[18, 8, 12]}
-        position={[0, floorY + 4, -1]}
-        size={2.6}
-        speed={motion ? 0.35 : 0}
-        opacity={0.9}
-        color={colors.neon}
-      />
+      <Floor floorY={floorY} touch={touch} />
+      <ContactShadows position={[0, floorY + 0.005, 0]} opacity={0.55} scale={18} blur={2.6} far={6} resolution={512} />
 
-      <Reactor layout={layout} colors={colors} scan={scan} motion={motion} speaking={speaking} onOrb={onOrb} floorY={floorY} />
+      <Centerpiece layout={layout} colors={colors} inspect={inspect} motion={motion} touch={touch} speaking={speaking} onOrb={onOrb} floorY={floorY} />
 
       {layout.screens.map((slot, i) => (
-        <HoloScreen
+        <GlassWindow
           key={slot.id}
           id={slot.id}
-          code={CODES[slot.id]}
-          title={PANELS.find((p) => p.id === slot.id)?.object ?? slot.id}
+          title={PANELS.find((p) => p.id === slot.id)?.label ?? slot.id}
           position={slot.position}
           rotationY={slot.rotationY}
           scale={layout.scale}
           phase={i * 1.7}
-          floorY={floorY}
-          orb={layout.orb}
           colors={colors}
-          scan={scan}
+          inspect={inspect}
           motion={motion}
           onSelect={() => onOpen(slot.id)}
         />
       ))}
-
-      {scan && <ScanSweep floorY={floorY} colors={colors} motion={motion} />}
 
       <OrbitControls
         makeDefault
@@ -148,209 +155,91 @@ function Scene({ colors, scan, motion, touch, speaking, onOpen, onOrb }: ScenePr
         enableZoom={false}
         enableRotate={!touch}
         enableDamping
-        rotateSpeed={0.45}
-        minAzimuthAngle={-0.55}
-        maxAzimuthAngle={0.55}
-        minPolarAngle={1.05}
-        maxPolarAngle={1.68}
+        rotateSpeed={0.4}
+        minAzimuthAngle={-0.5}
+        maxAzimuthAngle={0.5}
+        minPolarAngle={1.1}
+        maxPolarAngle={1.62}
       />
 
       <EffectComposer multisampling={0}>
-        <Bloom mipmapBlur intensity={scan ? 1.5 : 1.15} luminanceThreshold={0.22} luminanceSmoothing={0.25} radius={0.75} />
-        <ChromaticAberration offset={caOffset} radialModulation={false} modulationOffset={0} />
-        <Vignette offset={0.25} darkness={0.8} />
+        <Bloom mipmapBlur intensity={0.45} luminanceThreshold={0.85} luminanceSmoothing={0.2} />
+        <Vignette offset={0.3} darkness={0.55} />
       </EffectComposer>
     </>
   );
 }
 
-/* ---------------- Floor: dark reflective deck with a neon grid ---------------- */
+/* ---------------- Matte floor with a soft, blurred reflection ---------------- */
 
-function Floor({ floorY, colors, scan, touch }: { floorY: number; colors: SceneColors; scan: boolean; touch: boolean }) {
+function Floor({ floorY, touch }: { floorY: number; touch: boolean }) {
   return (
-    <>
-      <mesh position={[0, floorY - 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[80, 80]} />
-        {touch ? (
-          <meshStandardMaterial color="#05070c" metalness={0.8} roughness={0.6} />
-        ) : (
-          <MeshReflectorMaterial
-            resolution={512}
-            blur={[260, 80]}
-            mixBlur={1}
-            mixStrength={28}
-            roughness={0.9}
-            depthScale={1.1}
-            minDepthThreshold={0.4}
-            maxDepthThreshold={1.3}
-            color="#06080d"
-            metalness={0.6}
-            mirror={0.5}
-          />
-        )}
-      </mesh>
-      <Grid
-        position={[0, floorY + 0.005, 0]}
-        infiniteGrid
-        cellSize={0.6}
-        sectionSize={3}
-        cellThickness={0.5}
-        sectionThickness={1.2}
-        cellColor={colors.neon}
-        sectionColor={colors.neon}
-        fadeDistance={scan ? 45 : 30}
-        fadeStrength={1.8}
-      />
-    </>
+    <mesh position={[0, floorY, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[60, 60]} />
+      {touch ? (
+        <meshStandardMaterial color="#121418" roughness={0.85} metalness={0.2} />
+      ) : (
+        <MeshReflectorMaterial
+          resolution={512}
+          blur={[400, 120]}
+          mixBlur={1}
+          mixStrength={6}
+          roughness={1}
+          depthScale={0.8}
+          minDepthThreshold={0.5}
+          maxDepthThreshold={1.4}
+          color="#121418"
+          metalness={0.25}
+          mirror={0.35}
+        />
+      )}
+    </mesh>
   );
 }
 
-/* ---------------- Fresnel glow shader (bright edges, see-through middle) ---------------- */
+/* ---------------- Glass sphere on an aluminium pedestal ---------------- */
 
-function useFresnel(color: string, power: number, intensity: number) {
-  const mat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        uniforms: { uColor: { value: new THREE.Color(color) }, uPower: { value: power }, uIntensity: { value: intensity } },
-        vertexShader: /* glsl */ `
-          varying vec3 vN; varying vec3 vV;
-          void main() {
-            vec4 mv = modelViewMatrix * vec4(position, 1.0);
-            vN = normalize(normalMatrix * normal);
-            vV = normalize(-mv.xyz);
-            gl_Position = projectionMatrix * mv;
-          }`,
-        fragmentShader: /* glsl */ `
-          uniform vec3 uColor; uniform float uPower; uniform float uIntensity;
-          varying vec3 vN; varying vec3 vV;
-          void main() {
-            float f = pow(1.0 - max(dot(vN, vV), 0.0), uPower);
-            gl_FragColor = vec4(uColor * uIntensity, f);
-          }`,
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        toneMapped: false,
-      }),
-    [], // eslint-disable-line react-hooks/exhaustive-deps
-  );
-  useEffect(() => {
-    mat.uniforms.uColor.value.set(color);
-    mat.uniforms.uIntensity.value = intensity;
-  }, [mat, color, intensity]);
-  return mat;
-}
-
-/* ---------------- Light beam with bands travelling upward ---------------- */
-
-function useBeam(color: string) {
-  const mat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        uniforms: { uColor: { value: new THREE.Color(color) }, uTime: { value: 0 } },
-        vertexShader: /* glsl */ `
-          varying vec2 vUv;
-          void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-        fragmentShader: /* glsl */ `
-          uniform vec3 uColor; uniform float uTime; varying vec2 vUv;
-          void main() {
-            float fade = pow(1.0 - vUv.y, 1.4);
-            float bands = 0.65 + 0.35 * sin(vUv.y * 38.0 - uTime * 5.0);
-            gl_FragColor = vec4(uColor * 1.6, fade * bands * 0.32);
-          }`,
-        transparent: true,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        toneMapped: false,
-      }),
-    [], // eslint-disable-line react-hooks/exhaustive-deps
-  );
-  useEffect(() => {
-    mat.uniforms.uColor.value.set(color);
-  }, [mat, color]);
-  return mat;
-}
-
-/* ---------------- Reactor platform + energy core ---------------- */
-
-function Reactor({
+function Centerpiece({
   layout,
   colors,
-  scan,
+  inspect,
   motion,
+  touch,
   speaking,
   onOrb,
   floorY,
 }: {
   layout: SceneLayout;
   colors: SceneColors;
-  scan: boolean;
+  inspect: boolean;
   motion: boolean;
+  touch: boolean;
   speaking: boolean;
   onOrb: () => void;
   floorY: number;
 }) {
-  const core = useRef<THREE.Group>(null);
-  const cage = useRef<THREE.Mesh>(null);
-  const ringA = useRef<THREE.Mesh>(null);
-  const ringB = useRef<THREE.Mesh>(null);
-  const ringC = useRef<THREE.Mesh>(null);
-  const segments = useRef<THREE.Group>(null);
-  const pulses = useRef<(THREE.Mesh | null)[]>([]);
-  const orbiters = useRef<THREE.Points>(null);
+  const sphere = useRef<THREE.Group>(null);
+  const glow = useRef<THREE.MeshStandardMaterial>(null);
+  const ring = useRef<THREE.MeshStandardMaterial>(null);
   const [hover, setHover] = useState(false);
   const [ox, oy, oz] = layout.orb;
-  const s = layout.scale;
-  const platformY = floorY + 0.14;
+  const sc = layout.scale;
+  // The sphere hovers ~15 cm above the pedestal on every layout.
+  const pedestalH = Math.max(0.4, oy - 0.68 * sc - 0.15 - floorY);
+  const pedestalTop = floorY + pedestalH;
 
-  const halo = useFresnel(colors.neon, 2.2, speaking ? 2.6 : hover ? 2.2 : 1.6);
-  const beam = useBeam(colors.neon);
-
-  // Particles orbiting the core in a flat disc
-  const orbitGeo = useMemo(() => {
-    const n = 160;
-    const pos = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      const r = 1.25 + Math.random() * 0.35;
-      pos[i * 3] = Math.cos(a) * r;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 0.12;
-      pos[i * 3 + 2] = Math.sin(a) * r;
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    return g;
-  }, []);
-
-  useFrame((state, dt) => {
+  useFrame((state) => {
     const t = state.clock.elapsedTime;
-    beam.uniforms.uTime.value = t;
-    const sp = speaking ? 2.4 : 1;
-    if (motion) {
-      if (cage.current) {
-        cage.current.rotation.y += dt * 0.25 * sp;
-        cage.current.rotation.x += dt * 0.12 * sp;
-      }
-      if (ringA.current) ringA.current.rotation.z += dt * 0.5 * sp;
-      if (ringB.current) ringB.current.rotation.z -= dt * 0.32 * sp;
-      if (ringC.current) ringC.current.rotation.z += dt * 0.18 * sp;
-      if (segments.current) segments.current.rotation.y += dt * 0.35;
-      if (orbiters.current) orbiters.current.rotation.y -= dt * 0.4 * sp;
-      if (core.current) core.current.position.y = oy + Math.sin(t * 1.1) * 0.07;
-      // shockwave rings expanding across the floor
-      pulses.current.forEach((m, i) => {
-        if (!m) return;
-        const p = (((t * 0.32 + i / 3) % 1) + 1) % 1;
-        const sc = 1 + p * 4.5;
-        m.scale.set(sc, sc, sc);
-        (m.material as THREE.MeshBasicMaterial).opacity = (1 - p) * 0.55;
-      });
+    if (sphere.current) {
+      sphere.current.position.y = oy + (motion ? Math.sin(t * 0.9) * 0.05 : 0);
+      sphere.current.rotation.y = motion ? t * 0.15 : 0;
+      const k = (hover ? 1.04 : 1) * sc;
+      sphere.current.scale.lerp(new THREE.Vector3(k, k, k), 0.1);
     }
-    if (core.current) {
-      const target = (hover ? 1.08 : 1) * (speaking ? 1 + Math.sin(t * 10) * 0.05 : 1);
-      core.current.scale.lerp(new THREE.Vector3(target, target, target), 0.12);
-    }
+    // the inner light "breathes", and pulses with the voice while speaking
+    const pulse = speaking ? 1.2 + Math.abs(Math.sin(t * 7)) * 1.4 : 0.55 + Math.sin(t * 1.4) * 0.15;
+    if (glow.current) glow.current.emissiveIntensity = pulse;
+    if (ring.current) ring.current.emissiveIntensity = speaking ? 1.4 : hover ? 1 : 0.55;
   });
 
   useEffect(() => {
@@ -361,58 +250,20 @@ function Reactor({
   }, [hover]);
 
   return (
-    <group position={[ox, 0, oz]} scale={[s, 1, s]}>
-      {/* hexagonal reactor base */}
-      <mesh position={[0, platformY - 0.04, 0]}>
-        <cylinderGeometry args={[1.85, 2.05, 0.2, 6]} />
-        <meshStandardMaterial color="#0b0f17" metalness={0.9} roughness={0.3} wireframe={scan} />
+    <group position={[ox, 0, oz]}>
+      {/* pedestal: brushed aluminium with a thin light ring */}
+      <mesh position={[0, floorY + pedestalH / 2, 0]}>
+        <cylinderGeometry args={[0.8 * sc, 0.95 * sc, pedestalH, 96]} />
+        <meshStandardMaterial color="#2a2d33" metalness={0.9} roughness={0.32} wireframe={inspect} />
       </mesh>
-      <mesh position={[0, platformY + 0.08, 0]}>
-        <cylinderGeometry args={[1.45, 1.6, 0.12, 6]} />
-        <meshStandardMaterial color="#121826" metalness={0.85} roughness={0.25} wireframe={scan} />
-      </mesh>
-      <mesh position={[0, platformY + 0.145, 0]} rotation={[-Math.PI / 2, 0, Math.PI / 6]}>
-        <ringGeometry args={[1.5, 1.58, 6]} />
-        <meshBasicMaterial color={colors.neon} toneMapped={false} />
+      <mesh position={[0, pedestalTop + 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.6 * sc, 0.63 * sc, 96]} />
+        <meshStandardMaterial ref={ring} color={colors.neon} emissive={colors.neon} emissiveIntensity={0.55} toneMapped={false} />
       </mesh>
 
-      {/* rotating light segments */}
-      <group ref={segments} position={[0, platformY + 0.15, 0]}>
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <mesh key={i} rotation={[-Math.PI / 2, 0, (i * Math.PI) / 3]}>
-            <ringGeometry args={[1.05, 1.25, 32, 1, 0, Math.PI / 4.5]} />
-            <meshBasicMaterial color={colors.neon} transparent opacity={0.9} toneMapped={false} side={THREE.DoubleSide} />
-          </mesh>
-        ))}
-        <mesh rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.55, 0.6, 64]} />
-          <meshBasicMaterial color={colors.neon} toneMapped={false} />
-        </mesh>
-      </group>
-
-      {/* shockwave rings on the floor */}
-      {[0, 1, 2].map((i) => (
-        <mesh
-          key={i}
-          ref={(m) => {
-            pulses.current[i] = m;
-          }}
-          position={[0, floorY + 0.02, 0]}
-          rotation={[-Math.PI / 2, 0, 0]}
-        >
-          <ringGeometry args={[1.9, 1.96, 6]} />
-          <meshBasicMaterial color={colors.neon} transparent opacity={0} toneMapped={false} depthWrite={false} />
-        </mesh>
-      ))}
-
-      {/* energy beam rising from the platform */}
-      <mesh position={[0, (platformY + oy) / 2 + 0.1, 0]} material={beam}>
-        <cylinderGeometry args={[0.35, 1.05, oy - platformY, 48, 1, true]} />
-      </mesh>
-
-      {/* the energy core */}
+      {/* the sphere */}
       <group
-        ref={core}
+        ref={sphere}
         position={[0, oy, 0]}
         onClick={(e) => {
           e.stopPropagation();
@@ -424,74 +275,57 @@ function Reactor({
         }}
         onPointerOut={() => setHover(false)}
       >
-        {/* blazing centre */}
         <mesh>
-          <sphereGeometry args={[0.3, 32, 32]} />
-          <meshBasicMaterial color={colors.neon} toneMapped={false} />
+          <sphereGeometry args={[0.68, 96, 96]} />
+          {touch || inspect ? (
+            <meshPhysicalMaterial
+              color="#ffffff"
+              transmission={1}
+              thickness={0.8}
+              roughness={0.08}
+              ior={1.45}
+              clearcoat={1}
+              transparent
+              opacity={inspect ? 0.25 : 1}
+              wireframe={inspect}
+            />
+          ) : (
+            <MeshTransmissionMaterial
+              samples={6}
+              resolution={512}
+              thickness={0.9}
+              roughness={0.06}
+              ior={1.45}
+              chromaticAberration={0.03}
+              anisotropicBlur={0.1}
+              distortion={0.12}
+              distortionScale={0.3}
+              temporalDistortion={0.05}
+              backside
+              backsideThickness={0.4}
+              color="#ffffff"
+            />
+          )}
         </mesh>
+        {/* soft light inside the glass */}
         <mesh>
-          <sphereGeometry args={[0.2, 24, 24]} />
-          <meshBasicMaterial color="#ffffff" toneMapped={false} />
-        </mesh>
-        {/* glass shell */}
-        <mesh>
-          <sphereGeometry args={[0.62, 48, 48]} />
-          <meshPhysicalMaterial
-            color={colors.neon}
-            transparent
-            opacity={0.14}
-            roughness={0.05}
-            metalness={0.1}
-            clearcoat={1}
-            depthWrite={false}
-            wireframe={scan}
-          />
-        </mesh>
-        {/* fresnel halo */}
-        <mesh material={halo}>
-          <sphereGeometry args={[0.66, 48, 48]} />
-        </mesh>
-        {/* rotating wireframe cage */}
-        <mesh ref={cage}>
-          <icosahedronGeometry args={[0.86, 1]} />
-          <meshBasicMaterial color={colors.neon} wireframe transparent opacity={0.45} toneMapped={false} />
-        </mesh>
-        {/* invisible hit area slightly larger than the shell */}
-        <mesh>
-          <sphereGeometry args={[0.95, 16, 16]} />
-          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          <sphereGeometry args={[0.14, 48, 48]} />
+          <meshStandardMaterial ref={glow} color={colors.neon} emissive={colors.neon} emissiveIntensity={1} toneMapped={false} />
         </mesh>
       </group>
 
-      {/* orbit rings + particle disc */}
-      <mesh ref={ringA} position={[0, oy, 0]} rotation={[Math.PI / 2.25, 0.35, 0]}>
-        <torusGeometry args={[1.12, 0.012, 8, 160]} />
-        <meshBasicMaterial color={colors.neon} toneMapped={false} />
-      </mesh>
-      <mesh ref={ringB} position={[0, oy, 0]} rotation={[Math.PI / 1.65, -0.45, 0]}>
-        <torusGeometry args={[1.3, 0.008, 8, 160]} />
-        <meshBasicMaterial color={colors.neon} transparent opacity={0.7} toneMapped={false} />
-      </mesh>
-      <mesh ref={ringC} position={[0, oy, 0]} rotation={[0.2, 0, 0]}>
-        <torusGeometry args={[1.5, 0.006, 8, 160, Math.PI * 1.3]} />
-        <meshBasicMaterial color="#ffffff" transparent opacity={0.5} toneMapped={false} />
-      </mesh>
-      <points ref={orbiters} position={[0, oy, 0]} rotation={[0.35, 0, 0.15]} geometry={orbitGeo}>
-        <pointsMaterial color={colors.neon} size={0.035} sizeAttenuation transparent opacity={0.9} toneMapped={false} />
-      </points>
-
-      <Html position={[0, oy + 1.45, 0]} center zIndexRange={[10, 0]} pointerEvents="none">
+      <Html position={[0, floorY - 0.05, 1.35]} center zIndexRange={[10, 0]} pointerEvents="none">
         <div className={`${styles.orbLabel} ${speaking ? styles.orbLabelLive : ""}`}>
-          {speaking ? "◉ TRANSMITTING · tap to stop" : "ENERGY CORE · tap to hear my intro"}
+          {speaking ? "Playing intro · tap the sphere to stop" : "Tap the sphere for a short intro"}
         </div>
       </Html>
 
-      {scan && (
-        <Html position={[1.1, oy + 0.9, 0]} zIndexRange={[10, 0]} pointerEvents="none">
-          <div className={styles.scanTag}>
-            CORE-00 · VOICE INTERFACE
+      {inspect && (
+        <Html position={[0.95, oy + 0.75, 0]} zIndexRange={[10, 0]} pointerEvents="none">
+          <div className={styles.inspectTag}>
+            Glass sphere · voice intro
             <br />
-            r=0.62 · x:{ox.toFixed(1)} y:{oy.toFixed(1)}
+            ⌀ 1.36 m · pedestal ⌀ 2.1 m
           </div>
         </Html>
       )}
@@ -499,54 +333,45 @@ function Reactor({
   );
 }
 
-/* ---------------- Floating holo-screen ---------------- */
+/* ---------------- Frosted-glass window ---------------- */
 
-function HoloScreen({
+function GlassWindow({
   id,
-  code,
   title,
   position,
   rotationY,
   scale,
   phase,
-  floorY,
-  orb,
   colors,
-  scan,
+  inspect,
   motion,
   onSelect,
 }: {
   id: PanelId;
-  code: string;
   title: string;
   position: Vec3;
   rotationY: number;
   scale: number;
   phase: number;
-  floorY: number;
-  orb: Vec3;
   colors: SceneColors;
-  scan: boolean;
+  inspect: boolean;
   motion: boolean;
   onSelect: () => void;
 }) {
   const group = useRef<THREE.Group>(null);
-  // drei's Line renders a Line2 whose material supports an animated dash offset
-  const link = useRef<{ material: { dashOffset: number } } | null>(null);
   const [hover, setHover] = useState(false);
   const w = SCREEN_W * scale;
   const h = SCREEN_H * scale;
 
-  useFrame((state, dt) => {
+  useFrame((state) => {
     const g = group.current;
     if (!g) return;
     const t = state.clock.elapsedTime;
-    const bob = motion ? Math.sin(t * 0.8 + phase) * 0.07 : 0;
-    g.position.y = THREE.MathUtils.lerp(g.position.y, position[1] + bob + (hover ? 0.08 : 0), 0.1);
-    const forward = hover ? 0.35 : 0;
-    g.position.x = THREE.MathUtils.lerp(g.position.x, position[0] + Math.sin(rotationY) * forward, 0.12);
-    g.position.z = THREE.MathUtils.lerp(g.position.z, position[2] + Math.cos(rotationY) * forward, 0.12);
-    if (motion && link.current) link.current.material.dashOffset -= dt * (hover ? 1.6 : 0.6);
+    const bob = motion ? Math.sin(t * 0.6 + phase) * 0.04 : 0;
+    g.position.y = THREE.MathUtils.lerp(g.position.y, position[1] + bob + (hover ? 0.05 : 0), 0.08);
+    const forward = hover ? 0.25 : 0;
+    g.position.x = THREE.MathUtils.lerp(g.position.x, position[0] + Math.sin(rotationY) * forward, 0.1);
+    g.position.z = THREE.MathUtils.lerp(g.position.z, position[2] + Math.cos(rotationY) * forward, 0.1);
   });
 
   useEffect(() => {
@@ -556,112 +381,71 @@ function HoloScreen({
     };
   }, [hover]);
 
-  const beamHeight = Math.max(position[1] - h / 2 - floorY, 0.1);
-  // Energy line from the core to the bottom edge of the screen, arcing slightly upward
-  const linkPoints = useMemo<Vec3[]>(() => {
-    const start = new THREE.Vector3(orb[0], orb[1], orb[2]);
-    const end = new THREE.Vector3(position[0], position[1] - h / 2, position[2]);
-    const mid = new THREE.Vector3((start.x + end.x) / 2, Math.max(start.y, end.y) + 0.45, (start.z + end.z) / 2);
-    return new THREE.QuadraticBezierCurve3(start, mid, end).getPoints(32).map((p) => [p.x, p.y, p.z] as Vec3);
-  }, [orb, position, h]);
-
   return (
-    <group>
-      <Line
-        ref={link as never}
-        points={linkPoints}
-        color={colors.neon}
-        lineWidth={hover ? 2.2 : 1.2}
-        dashed
-        dashSize={0.18}
-        gapSize={0.22}
-        transparent
-        opacity={hover ? 1 : 0.6}
-        toneMapped={false}
-      />
+    <group ref={group} position={position} rotation={[0, rotationY, 0]}>
+      {/* the glass slab: gives the window real thickness, edge highlights and a shadow on the floor */}
+      <RoundedBox
+        args={[w, h, 0.05]}
+        radius={0.1}
+        smoothness={6}
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect();
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHover(true);
+        }}
+        onPointerOut={() => setHover(false)}
+      >
+        <meshPhysicalMaterial
+          color={hover ? colors.neon : "#cfd8e6"}
+          transparent
+          opacity={inspect ? 0.08 : 0.16}
+          roughness={0.35}
+          metalness={0.1}
+          clearcoat={1}
+          clearcoatRoughness={0.2}
+          wireframe={inspect}
+        />
+      </RoundedBox>
 
-      <group ref={group} position={position} rotation={[0, rotationY, 0]}>
-        {/* invisible hit area + glowing neon frame */}
-        <mesh
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelect();
-          }}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            setHover(true);
-          }}
-          onPointerOut={() => setHover(false)}
+      <Html
+        transform
+        distanceFactor={2.5}
+        position={[0, 0, 0.03]}
+        zIndexRange={[10, 0]}
+        pointerEvents="none"
+        className={styles.htmlLayer}
+      >
+        <div
+          className={`${styles.window} ${hover ? styles.windowHover : ""} ${inspect ? styles.windowInspect : ""}`}
+          style={{ width: SCREEN_W * PX_PER_UNIT, height: SCREEN_H * PX_PER_UNIT, transform: `scale(${scale})` }}
         >
-          <boxGeometry args={[w, h, 0.04]} />
-          <meshBasicMaterial transparent opacity={scan ? 0.06 : 0} color={colors.neon} depthWrite={false} wireframe={scan} />
-          <Edges color={colors.neon} lineWidth={hover ? 2.6 : 1.4} threshold={15} toneMapped={false} />
-        </mesh>
-        {/* glowing underline bar */}
-        <mesh position={[0, -h / 2 - 0.07, 0]}>
-          <boxGeometry args={[w * 0.6, 0.025, 0.025]} />
-          <meshBasicMaterial color={colors.neon} toneMapped={false} />
-        </mesh>
+          <div className={styles.windowBar}>
+            <span className={styles.windowDots} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span>{title}</span>
+            <span className={styles.windowOpen}>Open ↗</span>
+          </div>
+          <div className={styles.windowBody}>
+            <ScreenContent id={id} />
+          </div>
+        </div>
+      </Html>
 
-        <Html
-          transform
-          distanceFactor={2.5}
-          position={[0, 0, 0.03]}
-          zIndexRange={[10, 0]}
-          pointerEvents="none"
-          className={styles.htmlLayer}
-        >
-          <div
-            className={`${styles.screen} ${hover ? styles.screenHover : ""} ${scan ? styles.screenScan : ""}`}
-            style={{ width: SCREEN_W * PX_PER_UNIT, height: SCREEN_H * PX_PER_UNIT, transform: `scale(${scale})` }}
-          >
-            <div className={styles.screenBar}>
-              <span>{code}</span>
-              <span>{title}</span>
-            </div>
-            <div className={styles.screenBody}>
-              <ScreenContent id={id} />
-            </div>
+      {inspect && (
+        <Html position={[w / 2 - 0.1, h / 2 + 0.2, 0]} zIndexRange={[10, 0]} pointerEvents="none">
+          <div className={styles.inspectTag}>
+            {title} window
+            <br />
+            {w.toFixed(1)} × {h.toFixed(1)} m · frosted glass
           </div>
         </Html>
-
-        {scan && (
-          <Html position={[w / 2, h / 2 + 0.15, 0]} zIndexRange={[10, 0]} pointerEvents="none">
-            <div className={styles.scanTag}>
-              {code} · {title.toUpperCase()}
-              <br />
-              {w.toFixed(1)}×{h.toFixed(1)}u · x:{position[0].toFixed(1)} y:{position[1].toFixed(1)}
-            </div>
-          </Html>
-        )}
-      </group>
-
-      {/* floor emitter + projection beam */}
-      <mesh position={[position[0], floorY + 0.02, position[2]]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.18, 0.3, 6]} />
-        <meshBasicMaterial color={colors.neon} toneMapped={false} />
-      </mesh>
-      <mesh position={[position[0], floorY + beamHeight / 2, position[2]]}>
-        <cylinderGeometry args={[0.012, 0.012, beamHeight, 6]} />
-        <meshBasicMaterial color={colors.neon} transparent opacity={0.55} toneMapped={false} />
-      </mesh>
+      )}
     </group>
-  );
-}
-
-/* ---------------- Scan mode sweep ---------------- */
-
-function ScanSweep({ floorY, colors, motion }: { floorY: number; colors: SceneColors; motion: boolean }) {
-  const ref = useRef<THREE.Mesh>(null);
-  useFrame((state) => {
-    if (!ref.current) return;
-    const t = motion ? state.clock.elapsedTime : 1;
-    ref.current.position.y = floorY + ((t * 1.6) % 6.5);
-  });
-  return (
-    <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]}>
-      <planeGeometry args={[24, 14]} />
-      <meshBasicMaterial color={colors.neon} transparent opacity={0.12} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
-    </mesh>
   );
 }

@@ -18,11 +18,11 @@ export default function WorkIndex() {
       <div className="container">
         <nav className={styles.topbar} aria-label="Navigation">
           <Link href="/" className={styles.back}>
-            ← Back to command center
+            ← Back to home
           </Link>
           <div className={styles.topLinks}>
             <Link href="/cv" className={styles.chip}>
-              Quick CV
+              CV
             </Link>
             <Link href="/#contact" className={styles.chip}>
               Contact
