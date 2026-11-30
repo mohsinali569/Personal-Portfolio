@@ -154,9 +154,7 @@ export default function Workspace({ caseLogCount = 0 }: { caseLogCount?: number 
         <section className={`container ${styles.intro}`}>
           <div>
             <p className={styles.eyebrow}>
-              <span>
-                Operator · {profile.name} · {profile.company}
-              </span>
+              <span>Based in {profile.location}</span>
               {profile.availability && (
                 <span className={styles.status}>
                   <span className={styles.dot} aria-hidden="true" />
@@ -191,20 +189,15 @@ export default function Workspace({ caseLogCount = 0 }: { caseLogCount?: number 
       <footer className={styles.footer}>
         <div className={`container ${styles.footInner}`}>
           <span>
-            © {new Date().getFullYear()} {profile.name} · {profile.location}
+            © {new Date().getFullYear()} {profile.name}. All rights reserved.
           </span>
-          <nav className={styles.footLinks} aria-label="More">
-            <a href="/cv">Quick CV</a>
-            {caseLogCount > 0 && <a href="/work">Case logs</a>}
+          <nav className={styles.footLinks} aria-label="Profiles">
             {profile.socials.map((s) => (
               <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer">
                 {s.label} ↗
               </a>
             ))}
           </nav>
-          <span className={styles.footStatus}>
-            <i aria-hidden="true" /> Station online
-          </span>
         </div>
       </footer>
       </div>

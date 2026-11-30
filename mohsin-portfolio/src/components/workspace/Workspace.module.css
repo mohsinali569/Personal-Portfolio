@@ -276,7 +276,7 @@
 /* ================= Footer ================= */
 .footer {
   position: relative;
-  padding-block: 26px 30px;
+  padding-block: 22px 24px;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.12em;
@@ -305,20 +305,6 @@
 
 .footLinks a:hover {
   color: var(--neon);
-}
-
-.footStatus {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.footStatus i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #22e57a;
-  box-shadow: 0 0 8px #22e57a;
 }
 
 @media (max-width: 860px) {
