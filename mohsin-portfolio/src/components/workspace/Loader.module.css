@@ -5,12 +5,17 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: var(--room);
+  background-color: var(--space);
+  background-image: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--neon) 14%, transparent), transparent 60%),
+    linear-gradient(color-mix(in srgb, var(--neon) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--neon) 7%, transparent) 1px, transparent 1px);
+  background-size: auto, 44px 44px, 44px 44px;
+  color: #e8f3ff;
 }
 
-/* With JavaScript off the loader could never finish, so don't show it at all. */
+/* With JavaScript off the boot sequence could never finish; on repeat visits it's skipped. */
 :global(html:not(.js)) .loader,
-:global(html.clocked-in) .loader {
+:global(html.booted) .loader {
   display: none;
 }
 
@@ -21,101 +26,95 @@
 }
 
 .leaving {
-  animation: leave 0.5s var(--ease) forwards;
+  animation: leave 0.55s var(--ease) forwards;
 }
 
 @keyframes leave {
   to {
     opacity: 0;
     visibility: hidden;
+    transform: scale(1.04);
   }
 }
 
-.card {
-  position: relative;
-  width: min(100%, 340px);
+.panel {
+  width: min(100%, 460px);
   padding: 22px 24px;
-  border-radius: 10px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid color-mix(in srgb, var(--neon) 50%, transparent);
+  background: rgba(3, 8, 18, 0.78);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--neon) 20%, transparent),
+    inset 0 0 30px color-mix(in srgb, var(--neon) 8%, transparent);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
   font-family: var(--font-mono);
-  animation: slideIn 0.5s var(--spring);
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(18px) rotate(-2deg);
-  }
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
 }
 
 .head {
   display: flex;
   justify-content: space-between;
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  color: var(--muted);
   padding-bottom: 12px;
-  margin-bottom: 14px;
-  border-bottom: 1px dashed var(--line);
+  margin-bottom: 12px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--neon) 40%, transparent);
+  color: var(--neon);
+  letter-spacing: 0.16em;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--neon) 50%, transparent);
 }
 
-.name {
-  font-family: var(--font-sans);
-  font-size: 1.35rem;
-  font-weight: 750;
-  line-height: 1.2;
+.lines {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 100px;
 }
 
-.role {
-  font-size: 0.8rem;
-  color: var(--muted);
+.lines li {
+  display: flex;
+  gap: 8px;
+  animation: typeIn 0.25s steps(6, end);
+}
+
+@keyframes typeIn {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.prompt {
+  color: var(--neon);
+}
+
+.ok {
+  margin-left: auto;
+  color: #22e57a;
 }
 
 .bar {
-  height: 6px;
-  margin: 18px 0 10px;
-  border-radius: 6px;
-  background: var(--paper-2);
+  height: 4px;
+  margin: 16px 0 10px;
+  background: color-mix(in srgb, var(--neon) 15%, transparent);
   overflow: hidden;
 }
 
 .bar span {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--neon);
+  box-shadow: 0 0 12px var(--neon);
 }
 
 .foot {
   display: flex;
   justify-content: space-between;
-  font-size: 0.8rem;
-  color: var(--muted);
+  color: #8ea3bd;
+  letter-spacing: 0.16em;
 }
 
 .pct {
-  color: var(--ink);
+  color: #fff;
   font-weight: 600;
-}
-
-.stamp {
-  position: absolute;
-  right: 18px;
-  top: 46px;
-  padding: 4px 10px;
-  border: 2.5px solid var(--accent);
-  border-radius: 6px;
-  color: var(--accent);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  transform: rotate(-10deg);
-  animation: stamp 0.3s var(--spring);
-}
-
-@keyframes stamp {
-  from {
-    opacity: 0;
-    transform: rotate(-10deg) scale(1.8);
-  }
 }

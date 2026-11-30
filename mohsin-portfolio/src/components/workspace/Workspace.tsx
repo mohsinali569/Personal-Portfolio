@@ -5,7 +5,9 @@ import { profile } from "@/data/profile";
 import { PANELS, isPanelId, type PanelId } from "@/lib/panels";
 import { PALETTES, getMode, getPalette, setMode, setPalette, type Mode, type PaletteId } from "@/lib/theme";
 import { useSpeech } from "@/hooks/useSpeech";
-import DeskScene from "@/components/desk/DeskScene";
+import dynamic from "next/dynamic";
+import StaticConsole from "@/components/command/StaticConsole";
+import cmd from "@/components/command/command.module.css";
 import Panel from "@/components/panels/Panel";
 import AboutPanel from "@/components/panels/AboutPanel";
 import SkillsSheet from "@/components/panels/SkillsSheet";
@@ -13,6 +15,21 @@ import TicketLog from "@/components/panels/TicketLog";
 import ContactPanel from "@/components/panels/ContactPanel";
 import Loader from "./Loader";
 import styles from "./Workspace.module.css";
+
+// The 3D scene is large, so it loads separately and only in the browser.
+const CommandCenter = dynamic(() => import("@/components/command/CommandCenter"), {
+  ssr: false,
+  loading: () => <div className={cmd.booting}>BOOTING COMMAND CENTER…</div>,
+});
+
+function hasWebGL() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
 
 const PANEL_CONTENT: Record<PanelId, ReactNode> = {
   about: <AboutPanel />,
@@ -26,11 +43,14 @@ export default function Workspace({ caseLogCount = 0 }: { caseLogCount?: number 
   const [mode, setModeState] = useState<Mode>("light");
   const [palette, setPaletteState] = useState<PaletteId>("navy");
   const speech = useSpeech(profile.intro);
+  // null until checked in the browser; false shows flat holo-screens instead of the 3D scene
+  const [webgl, setWebgl] = useState<boolean | null>(null);
 
   // Sync with the theme script, and open a panel from the URL hash (e.g. /#skills).
   useEffect(() => {
     setModeState(getMode());
     setPaletteState(getPalette());
+    setWebgl(hasWebGL());
     const fromHash = () => {
       const h = window.location.hash.slice(1);
       setOpen(isPanelId(h) ? h : null);
@@ -61,26 +81,27 @@ export default function Workspace({ caseLogCount = 0 }: { caseLogCount?: number 
     setPaletteState(id);
   };
 
-  // Without speech support, the headset opens the About panel instead.
+  // Without speech support, the energy core opens the About panel instead.
   const onHeadset = speech.supported ? speech.toggle : () => openPanel("about");
 
   return (
     <>
       <Loader />
 
+      <div className={styles.station}>
       <header className={styles.topbar}>
         <div className={`container ${styles.topInner}`}>
           <a
             href="#"
             className={styles.brand}
-            aria-label={`${profile.name}, ${profile.title}: back to the desk`}
+            aria-label={`${profile.name}, ${profile.title}: back to the command center`}
             onClick={(e) => {
               e.preventDefault();
               closePanel();
             }}
           >
             <span className={styles.monogram} aria-hidden="true">
-              MA
+              <span>MA</span>
             </span>
             <span>
               <strong>{profile.name}</strong>
@@ -111,9 +132,19 @@ export default function Workspace({ caseLogCount = 0 }: { caseLogCount?: number 
               type="button"
               className={styles.modeBtn}
               onClick={toggleLamp}
-              aria-label={mode === "dark" ? "Turn the lamp on (light mode)" : "Turn the lamp off (dark mode)"}
+              aria-label={mode === "dark" ? "Switch windows and pages to light mode" : "Switch windows and pages to dark mode"}
+              title={mode === "dark" ? "Light mode" : "Dark mode"}
             >
-              {mode === "dark" ? "Lamp on" : "Lamp off"}
+              {mode === "dark" ? (
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                  <circle cx="12" cy="12" r="4.2" />
+                  <path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+                  <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+                </svg>
+              )}
             </button>
           </div>
         </div>
@@ -122,56 +153,61 @@ export default function Workspace({ caseLogCount = 0 }: { caseLogCount?: number 
       <main>
         <section className={`container ${styles.intro}`}>
           <div>
-            {profile.availability && (
-              <p className={styles.status}>
-                <span className={styles.dot} aria-hidden="true" />
-                {profile.availability}
-              </p>
-            )}
+            <p className={styles.eyebrow}>
+              <span>
+                Operator · {profile.name} · {profile.company}
+              </span>
+              {profile.availability && (
+                <span className={styles.status}>
+                  <span className={styles.dot} aria-hidden="true" />
+                  {profile.availability}
+                </span>
+              )}
+            </p>
             <h1 className={styles.title}>
               Keeping customers happy and accounts <span className={styles.accent}>in order.</span>
             </h1>
           </div>
           <p className={styles.lede}>
-            {profile.tagline}{" "}
-            <span className={styles.hint}>This is my desk. Click anything on it to look around.</span>
+            {profile.tagline}
+            <span className={styles.hint}>Drag to look around · open any screen · tap the energy core</span>
           </p>
         </section>
 
-        <DeskScene
-          onOpen={openPanel}
-          onToggleLamp={toggleLamp}
-          onSpeak={onHeadset}
-          speaking={speech.speaking}
-          mode={mode}
-        />
-
-        <nav className={`container ${styles.dock}`} aria-label="Sections">
-          {PANELS.map((p) => (
-            <button key={p.id} type="button" className={styles.dockItem} onClick={() => openPanel(p.id)}>
-              <span className={styles.dockObject}>{p.object}</span>
-              <span className={styles.dockLabel}>{p.label}</span>
-            </button>
-          ))}
-          {caseLogCount > 0 && (
-            <a href="/work" className={styles.dockItem}>
-              <span className={styles.dockObject}>Archive</span>
-              <span className={styles.dockLabel}>Case logs ({caseLogCount})</span>
-            </a>
-          )}
-          <button type="button" className={styles.dockItem} onClick={onHeadset} aria-pressed={speech.speaking}>
-            <span className={styles.dockObject}>Headset</span>
-            <span className={styles.dockLabel}>{speech.speaking ? "Stop intro" : "Hear my intro"}</span>
-          </button>
-        </nav>
+        {webgl === false ? (
+          <StaticConsole onOpen={openPanel} caseLogCount={caseLogCount} />
+        ) : webgl ? (
+          <CommandCenter
+            onOpen={openPanel}
+            onOrb={onHeadset}
+            speaking={speech.speaking}
+            caseLogCount={caseLogCount}
+          />
+        ) : (
+          <div className={cmd.booting}>BOOTING COMMAND CENTER…</div>
+        )}
       </main>
 
-      <footer className={`container ${styles.footer}`}>
-        <span>
-          © {new Date().getFullYear()} {profile.name}
-        </span>
-        <span>{profile.location}</span>
+      <footer className={styles.footer}>
+        <div className={`container ${styles.footInner}`}>
+          <span>
+            © {new Date().getFullYear()} {profile.name} · {profile.location}
+          </span>
+          <nav className={styles.footLinks} aria-label="More">
+            <a href="/cv">Quick CV</a>
+            {caseLogCount > 0 && <a href="/work">Case logs</a>}
+            {profile.socials.map((s) => (
+              <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer">
+                {s.label} ↗
+              </a>
+            ))}
+          </nav>
+          <span className={styles.footStatus}>
+            <i aria-hidden="true" /> Station online
+          </span>
+        </div>
       </footer>
+      </div>
 
       {PANELS.map((p) => (
         <Panel

@@ -27,19 +27,9 @@ Status: `[x]` done · `[ ]` to do · `[~]` done in code, needs a step from you
 - [ ] Education, certifications, tools, languages, recommendations
 - [ ] WhatsApp / phone link (optional)
 
-## Group 3 — "Ops Command Center" upgrade (unique, futuristic — not a copy of ahmad16)
+## Group 3 — 3D Command Center modules
 
-- [x] **Case logs** — `/work` archive + `/work/<slug>` pages, HUD style, drafts hidden on the live site,
-      linked from the main page and sitemap once at least one is published
-- [ ] **3D rebuild** — replace the 2.5D desk with a futuristic 3D command center (Three.js): floating
-      holographic console, holo-screens for each section
-- [ ] **Scan mode** — toggle that reveals labels / wireframes of everything in the 3D scene
-- [ ] **Live holo-screens** — animated mini-dashboards (skills sheet, ticket queue, chart) on the screens
-- [ ] **"Ask me" AI orb** — type or speak a question, get a prepared answer (free, no AI service)
-- [ ] **Transmission log** (guestbook) — visitors leave notes; shown only after approval on a private
-      admin page. Needs a free Upstash Redis database from Vercel → Storage
-- [ ] **"How it's made"** page
-- [ ] **More profile links** — WhatsApp, Instagram, X, GitHub (need the number / URLs from Mohsin)
+Tracked in detail in **`MODULES.md`** (27 modules, worked through step by step).
 
 ## Group 4 — later
 

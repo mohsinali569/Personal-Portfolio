@@ -55,7 +55,7 @@ export const viewport: Viewport = {
 };
 
 // Runs before the page paints, so the saved palette and light/dark mode apply without a flash.
-const themeScript = `(function(){try{var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.getItem('clocked-in')==='1')d.classList.add('clocked-in')}catch(e){}var p=localStorage.getItem('palette');if(${JSON.stringify(
+const themeScript = `(function(){try{var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.getItem('booted')==='1')d.classList.add('booted')}catch(e){}var p=localStorage.getItem('palette');if(${JSON.stringify(
   PALETTES.map((p) => p.id),
 )}.indexOf(p)<0)p='navy';d.setAttribute('data-palette',p);var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.setAttribute('data-theme',t)}catch(e){}})();`;
 
