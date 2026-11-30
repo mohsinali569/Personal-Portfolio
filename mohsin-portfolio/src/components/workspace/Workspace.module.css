@@ -1,11 +1,11 @@
 /* ==========================================================
-   Homepage shell: header, hero and footer share the 3D studio's dark,
-   calm look so the page reads as one place. Pop-up windows sit outside
+   Homepage shell: the header and the 3D office share one look,
+   so the page reads as one place. Pop-up windows sit outside
    this wrapper and follow light/dark mode.
    ========================================================== */
 
 .station {
-  --accent: var(--neon);
+  --accent: var(--scene-accent);
   --ink: #f2f4f8;
   --muted: rgba(235, 240, 248, 0.62);
   --faint: rgba(235, 240, 248, 0.38);
@@ -14,87 +14,20 @@
   color-scheme: dark;
   min-height: 100vh;
   color: var(--ink);
-  background: var(--space);
+  background: var(--scene-bg);
 }
 
-/* ================= Hero ================= */
-.intro {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 40px;
-  align-items: end;
-  padding-block: 132px 40px; /* room for the floating header */
+/* ================= Main ================= */
+.hero {
+  position: relative;
 }
 
-.eyebrow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  margin-bottom: 18px;
-  font-size: 0.88rem;
-  color: var(--muted);
-}
-
-.title {
-  font-size: clamp(2.1rem, 4.8vw, 3.6rem);
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-  font-weight: 750;
-}
-
-.accent {
-  color: var(--accent);
-}
-
-.lede {
-  color: var(--muted);
-  font-size: 1.04rem;
-  max-width: 46ch;
-}
-
-.hint {
-  display: block;
-  margin-top: 12px;
-  font-size: 0.85rem;
-  color: var(--faint);
-}
-
-/* ================= Footer ================= */
-.footer {
-  border-top: 1px solid var(--line);
-  padding-block: 22px 26px;
-  font-size: 0.85rem;
-  color: var(--faint);
-}
-
-.footInner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px 24px;
-  flex-wrap: wrap;
-}
-
-.footLinks {
-  display: flex;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-
-.footLinks a {
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.footLinks a:hover {
-  color: var(--ink);
-}
-
-@media (max-width: 860px) {
-  .intro {
-    grid-template-columns: 1fr;
-    gap: 14px;
-    padding-top: 104px;
-  }
+/* ================= Light mode ================= */
+:global([data-theme="light"]) .station {
+  --ink: #14171d;
+  --muted: rgba(20, 23, 29, 0.66);
+  --faint: rgba(20, 23, 29, 0.45);
+  --line: rgba(20, 23, 29, 0.08);
+  --on-accent: #ffffff;
+  color-scheme: light;
 }

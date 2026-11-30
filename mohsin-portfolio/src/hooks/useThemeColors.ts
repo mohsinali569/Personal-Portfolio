@@ -3,23 +3,30 @@
 import { useEffect, useState } from "react";
 
 export interface SceneColors {
-  /** Bright glow colour of the current palette */
+  /** Accent light of the current palette and mode */
   neon: string;
-  /** Deep-space background of the current palette */
+  /** Studio background of the current palette and mode */
   space: string;
+  /** true in dark mode (dark studio), false in light mode (bright studio) */
+  dark: boolean;
 }
 
-const FALLBACK: SceneColors = { neon: "#3da9ff", space: "#040811" };
+const FALLBACK: SceneColors = { neon: "#1f4e8c", space: "#e8edf4", dark: false };
 
 function read(): SceneColors {
-  const css = getComputedStyle(document.documentElement);
+  const root = document.documentElement;
+  const css = getComputedStyle(root);
   const v = (name: string, fb: string) => css.getPropertyValue(name).trim() || fb;
-  return { neon: v("--neon", FALLBACK.neon), space: v("--space", FALLBACK.space) };
+  return {
+    neon: v("--scene-accent", FALLBACK.neon),
+    space: v("--scene-bg", FALLBACK.space),
+    dark: root.getAttribute("data-theme") === "dark",
+  };
 }
 
 /**
- * The current palette's scene colours as plain hex strings, for the 3D scene (which CSS can't reach).
- * Updates whenever the palette changes on <html>. The scene is always dark, so light/dark mode doesn't matter.
+ * The current scene colours as plain hex strings, for the 3D scene (which CSS can't reach).
+ * Updates whenever the palette or light/dark mode changes on <html>.
  */
 export function useSceneColors(): SceneColors {
   const [colors, setColors] = useState<SceneColors>(FALLBACK);
@@ -27,7 +34,7 @@ export function useSceneColors(): SceneColors {
   useEffect(() => {
     setColors(read());
     const obs = new MutationObserver(() => setColors(read()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-palette"] });
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-palette", "data-theme"] });
     return () => obs.disconnect();
   }, []);
 

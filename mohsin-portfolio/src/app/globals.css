@@ -72,6 +72,9 @@
   --sticky-2: #d9f0ff;
   --sticky-3: #ffd9d2;
   --cork: #c9a274;
+  /* homepage studio: bright pearl studio in light mode */
+  --scene-accent: var(--accent-l);
+  --scene-bg: var(--tint-l);
   color-scheme: light;
 }
 
@@ -91,6 +94,9 @@
   --sticky-2: #6f8fa6;
   --sticky-3: #a87c74;
   --cork: #6e5538;
+  /* homepage studio: dark studio with a soft accent in dark mode */
+  --scene-accent: var(--neon);
+  --scene-bg: var(--space);
   color-scheme: dark;
 }
 

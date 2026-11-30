@@ -545,3 +545,10 @@
   opacity: 0.7;
   cursor: progress;
 }
+
+.copyright {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--muted);
+}

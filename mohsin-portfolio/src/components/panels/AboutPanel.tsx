@@ -44,6 +44,10 @@ export default function AboutPanel() {
           </a>
         ))}
       </div>
+
+      <p className={styles.copyright}>
+        © {new Date().getFullYear()} {profile.name}. All rights reserved.
+      </p>
     </div>
   );
 }

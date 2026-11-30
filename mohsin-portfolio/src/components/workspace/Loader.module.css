@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 70%), var(--space);
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 70%), var(--scene-bg);
   color: #f2f4f8;
 }
 
@@ -68,6 +68,20 @@
 .line span {
   display: block;
   height: 100%;
-  background: var(--neon);
+  background: var(--scene-accent);
   transform-origin: left;
+}
+
+/* Light mode */
+:global([data-theme="light"]) .loader {
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255, 255, 255, 0.9), transparent 70%), var(--scene-bg);
+  color: #14171d;
+}
+
+:global([data-theme="light"]) .role {
+  color: rgba(20, 23, 29, 0.6);
+}
+
+:global([data-theme="light"]) .line {
+  background: rgba(20, 23, 29, 0.1);
 }

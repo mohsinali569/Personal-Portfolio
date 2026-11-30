@@ -38,8 +38,13 @@ export const profile = {
   location: "Rawalpindi, Punjab, Pakistan",
   city: "Rawalpindi",
   timeZone: "Asia/Karachi",
-  /** Shown with a green dot in the hero. Set to "" to hide. */
+  /** Shown with a green dot in the header. Set to "" to hide. */
   availability: "Open to new opportunities",
+  /** Homepage main heading (read by search engines and screen readers; not shown on screen). */
+  headline: "I keep customers happy and accounts",
+  headlineAccent: "in order.",
+  /** One line about what you do, in plain words (also part of the hidden main heading). */
+  subline: "Customer support, account management and Excel reporting, handled carefully and on time.",
   photo: "/profile.jpg",
   tagline:
     "Customer-focused professional helping teams deliver smooth support, organised accounts and data-driven decisions.",

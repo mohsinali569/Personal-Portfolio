@@ -4,8 +4,9 @@ import { PANELS, type PanelId } from "@/lib/panels";
 import styles from "./command.module.css";
 
 interface Props {
-  inspect: boolean;
-  onToggleInspect: () => void;
+  /** Optional "Blueprint" toggle (only for 3D scenes) */
+  inspect?: boolean;
+  onToggleInspect?: () => void;
   onOpen: (id: PanelId) => void;
   onOrb: () => void;
   speaking: boolean;
@@ -37,13 +38,15 @@ export default function Hud({ inspect, onToggleInspect, onOpen, onOrb, speaking,
           </svg>
           {speaking ? "Stop" : "Listen"}
         </button>
-        <button type="button" className={styles.dockBtn} onClick={onToggleInspect} aria-pressed={inspect}>
+{onToggleInspect && (
+          <button type="button" className={styles.dockBtn} onClick={onToggleInspect} aria-pressed={inspect}>
           <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
             <circle cx="11" cy="11" r="6" />
             <path d="m20 20-4.5-4.5" />
           </svg>
-          Inspect
+          Blueprint
         </button>
+        )}
       </nav>
     </div>
   );

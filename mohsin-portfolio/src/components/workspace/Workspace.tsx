@@ -18,9 +18,9 @@ import Island from "./Island";
 import styles from "./Workspace.module.css";
 
 // The 3D scene is large, so it loads separately and only in the browser.
-const CommandCenter = dynamic(() => import("@/components/command/CommandCenter"), {
+const OfficeView = dynamic(() => import("@/components/office/OfficeScene"), {
   ssr: false,
-  loading: () => <div className={cmd.booting}>Loading workspace…</div>,
+  loading: () => <div className={cmd.booting}>Opening the office…</div>,
 });
 
 function hasWebGL() {
@@ -92,50 +92,28 @@ export default function Workspace({ caseLogCount = 0 }: { caseLogCount?: number 
       <div className={styles.station}>
       <Island palette={palette} onPalette={choosePalette} mode={mode} onToggleMode={toggleLamp} onHome={closePanel} />
 
-      <main>
-        <section className={`container ${styles.intro}`}>
-          <div>
-            <p className={styles.eyebrow}>
-              <span>Based in {profile.location}</span>
-            </p>
-            <h1 className={styles.title}>
-              Keeping customers happy and accounts <span className={styles.accent}>in order.</span>
-            </h1>
-          </div>
-          <p className={styles.lede}>
-            {profile.tagline}
-            <span className={styles.hint}>Drag to look around, or open any window below.</span>
-          </p>
-        </section>
+      <main className={styles.hero}>
+        {/* Not shown on screen (the header and windows already say who and what), but kept for
+            search engines and screen readers, which need a main heading. */}
+        <h1 className="sr-only">
+          {profile.name}, {profile.title} at {profile.company}: {profile.headline} {profile.headlineAccent}{" "}
+          {profile.subline}
+        </h1>
 
         {webgl === false ? (
           <StaticConsole onOpen={openPanel} caseLogCount={caseLogCount} />
         ) : webgl ? (
-          <CommandCenter
+          <OfficeView
             onOpen={openPanel}
             onOrb={onHeadset}
             speaking={speech.speaking}
             caseLogCount={caseLogCount}
           />
         ) : (
-          <div className={cmd.booting}>Loading workspace…</div>
+          <div className={cmd.booting}>Opening the office…</div>
         )}
       </main>
 
-      <footer className={styles.footer}>
-        <div className={`container ${styles.footInner}`}>
-          <span>
-            © {new Date().getFullYear()} {profile.name}. All rights reserved.
-          </span>
-          <nav className={styles.footLinks} aria-label="Profiles">
-            {profile.socials.map((s) => (
-              <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer">
-                {s.label} ↗
-              </a>
-            ))}
-          </nav>
-        </div>
-      </footer>
       </div>
 
       {PANELS.map((p) => (

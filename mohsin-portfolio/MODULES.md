@@ -7,22 +7,25 @@ Status: `[x]` done · `[ ]` to do · `[~]` built, needs something from you (cont
 
 ---
 
-## Step 1 — Real, professional futuristic look + remove duplicates
+## Step 1 — Realistic executive office (replaces the earlier sci-fi / glass versions)
 
-- [x] **#1 3D workspace, "spatial glass" style** — softly lit dark studio, frosted-glass windows with real
-      content that cast soft shadows, polished glass sphere with a gentle inner light on an aluminium
-      pedestal, matte reflective floor, slow dolly-in. Replaced the earlier neon "sci-fi" version, which
-      looked AI-generated (neon everywhere, fake data, glitch/scanlines, ALL CAPS)
-- [x] **Floating island header** — photo, name, live "Available · time in Rawalpindi", colours,
-      light/dark, View CV; tightens on scroll
-- [x] **Quiet intro loader** — name, title and a thin progress line, once per visit
-- [x] **Remove duplicates** — one navigation bar (inside the 3D scene); local time only in the header;
-      availability only in the header; stats only in About; footer has only copyright + profile links;
-      old 2.5D desk replaced by a light fallback that reuses the same window content
-- [x] **#15 Inspect mode** (was "scan mode") — wireframe view with size labels on each object
-- [x] **#22 Local time** — shown in the header with the time difference on hover
-- [~] **Test on real devices** — smoothness on a phone and an older laptop, glass sphere quality on a
-      real graphics card, hover effects, Inspect mode
+- [x] **#1 3D executive office with 360° look-around** — you stand in Mohsin's office and drag to turn
+      all the way round. Dark walnut executive desk with brass trim and leather pad, walnut slat feature
+      wall with warm LED, herringbone parquet, floor-to-ceiling windows with a city view, built-in
+      bookshelf, leather executive chair, Chesterfield sofa corner, walnut door and artwork. Real
+      photo-scanned furniture and materials (CC0, Poly Haven). Day (light mode) / evening (dark mode).
+- [x] **Interactive objects** — brass name plate → About · monitor (Skills spreadsheet) → Skills ·
+      wall TV (Experience dashboard) → Experience · desk phone → Contact · headset → spoken intro ·
+      bookshelf → Case logs (once published) · wall clock shows Rawalpindi time
+- [x] **Floating island header** — photo, name, live availability and local time, colours,
+      light/dark, LinkedIn, View CV. Footer removed (copyright moved to the About window)
+- [x] **Quiet intro loader**, one navigation bar, no duplicated content
+- [x] **#15 Blueprint view** (was scan mode) — wireframe view of the whole office
+- [x] **#22 Local time** — header + the real wall clock in the office
+- [~] **Test on real devices** — 360° dragging on a phone, speed on an older laptop
+- [ ] **Reduce download size** — compress the ~27 MB of furniture/material files (target under 10 MB)
+- [ ] **Your own office photo (optional, later)** — a real 360° photo of Mohsin's office could replace
+      the 3D room for a fully photographic look
 
 ## Step 2 — Talk to the station
 
