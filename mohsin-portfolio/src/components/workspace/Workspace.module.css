@@ -84,6 +84,22 @@
   border-color: var(--sw);
 }
 
+.cvLink {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.2s var(--ease);
+}
+
+.cvLink:hover {
+  transform: translateY(-1px);
+}
+
 .modeBtn {
   padding: 7px 14px;
   border-radius: 999px;
@@ -224,6 +240,19 @@
 @media (max-width: 520px) {
   .brandSub {
     display: none;
+  }
+
+  /* Make room for the controls on phones: keep the monogram, hide the name. */
+  .brand > span:last-child {
+    display: none;
+  }
+
+  .controls {
+    gap: 8px;
+  }
+
+  .cvLink {
+    padding-inline: 11px;
   }
 
   .modeBtn {

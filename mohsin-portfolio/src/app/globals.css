@@ -202,6 +202,20 @@ button {
   background: var(--paper);
 }
 
+/* Printing (used by the /cv page): plain white A4 paper whatever the palette or mode. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

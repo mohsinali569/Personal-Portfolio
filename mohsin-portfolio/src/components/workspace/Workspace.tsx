@@ -73,6 +73,7 @@ export default function Workspace() {
           <a
             href="#"
             className={styles.brand}
+            aria-label={`${profile.name}, ${profile.title}: back to the desk`}
             onClick={(e) => {
               e.preventDefault();
               closePanel();
@@ -88,6 +89,9 @@ export default function Workspace() {
           </a>
 
           <div className={styles.controls}>
+            <a href="/cv" className={styles.cvLink} title="Plain one-page CV">
+              Quick CV
+            </a>
             <div className={styles.swatches} role="radiogroup" aria-label="Colour palette">
               {PALETTES.map((p) => (
                 <button
