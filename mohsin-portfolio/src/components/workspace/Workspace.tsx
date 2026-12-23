@@ -18,7 +18,6 @@ import Island from "./Island";
 import styles from "./Workspace.module.css";
 
 // The 3D scene is large, so it loads separately and only in the browser.
-const BadgeLanyard = dynamic(() => import("@/components/lanyard/BadgeLanyard"), { ssr: false });
 const OfficeView = dynamic(() => import("@/components/office/OfficeScene"), {
   ssr: false,
   loading: () => <div className={cmd.booting}>Opening the office…</div>,
@@ -113,8 +112,6 @@ export default function Workspace({ caseLogCount = 0 }: { caseLogCount?: number 
         ) : (
           <div className={cmd.booting}>Opening the office…</div>
         )}
-
-        {webgl && <BadgeLanyard />}
       </main>
 
       </div>

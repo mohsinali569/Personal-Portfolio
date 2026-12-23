@@ -20,9 +20,6 @@ Status: `[x]` done · `[ ]` to do · `[~]` built, needs something from you (cont
 - [x] **Floating island header** — photo, name, live availability and local time, colours,
       light/dark, LinkedIn, View CV. Footer removed (copyright moved to the About window)
 - [x] **Quiet intro loader**, one navigation bar, no duplicated content
-- [x] **Hanging ID badge (lanyard)** — Mohsin's ID card on a strap at the top right of the office
-      (React Bits "Lanyard", MIT + Commons Clause). Drag to swing, tap to flip. Card art in
-      `public/lanyard/`, component in `src/components/lanyard/`
 - [x] **#15 Blueprint view** (was scan mode) — wireframe view of the whole office
 - [x] **#22 Local time** — header + the real wall clock in the office
 - [~] **Test on real devices** — 360° dragging on a phone, speed on an older laptop
